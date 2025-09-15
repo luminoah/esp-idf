@@ -398,6 +398,25 @@ esp_err_t i2c_master_stop(i2c_cmd_handle_t cmd_handle);
 /**
  * @brief Send all the queued commands on the I2C bus, in master mode.
  *        The task will be blocked until all the commands have been sent out.
+ *        This function passes the request to the I2C arbitrator, which will
+ *        determine when the command actually executions, and call
+ *        `i2c_master_execute_cmd()` to perform the actual transmission.
+ * @param i2c_num I2C port number
+ * @param cmd_handle I2C commands list
+ * @param ticks_to_wait Maximum ticks to wait before issuing a timeout.
+ *
+ * @return
+ *     - ESP_OK Success
+ *     - ESP_ERR_INVALID_ARG Parameter error
+ *     - ESP_FAIL Sending command error, slave hasn't ACK the transfer.
+ *     - ESP_ERR_INVALID_STATE I2C driver not installed or not in master mode.
+ *     - ESP_ERR_TIMEOUT Operation timeout because the bus is busy.
+ */
+esp_err_t i2c_master_cmd_begin(i2c_port_t i2c_num, i2c_cmd_handle_t cmd_handle, TickType_t priority);
+
+/**
+ * @brief Send all the queued commands on the I2C bus, in master mode.
+ *        The task will be blocked until all the commands have been sent out.
  *        The I2C port is protected by mutex, so this function is thread-safe.
  *        This function shall only be called in I2C master mode.
  *
@@ -412,7 +431,7 @@ esp_err_t i2c_master_stop(i2c_cmd_handle_t cmd_handle);
  *     - ESP_ERR_INVALID_STATE I2C driver not installed or not in master mode.
  *     - ESP_ERR_TIMEOUT Operation timeout because the bus is busy.
  */
-esp_err_t i2c_master_cmd_begin(i2c_port_t i2c_num, i2c_cmd_handle_t cmd_handle, TickType_t ticks_to_wait);
+esp_err_t i2c_master_execute_cmd(i2c_port_t i2c_num, i2c_cmd_handle_t cmd_handle, TickType_t ticks_to_wait);
 
 #if SOC_I2C_SUPPORT_SLAVE
 /**
