@@ -67,9 +67,9 @@ HEAP_IRAM_ATTR void heap_caps_free( void *ptr)
     void *block_owner_ptr = MULTI_HEAP_REMOVE_BLOCK_OWNER_OFFSET(ptr);
     heap_t *heap = find_containing_heap(block_owner_ptr);
     assert(heap != NULL && "free() target pointer is outside heap areas");
-    multi_heap_free(heap->heap, block_owner_ptr);
+    size_t freed_size = multi_heap_free(heap->heap, block_owner_ptr);
 
-    CALL_HOOK(esp_heap_trace_free_hook, ptr);
+    CALL_HOOK(esp_heap_trace_free_hook, ptr, freed_size);
 }
 
 HEAP_IRAM_ATTR static inline void *aligned_or_unaligned_alloc(multi_heap_handle_t heap, size_t size, size_t alignment, size_t offset) {
@@ -232,13 +232,15 @@ HEAP_IRAM_ATTR NOINLINE_ATTR void *heap_caps_realloc_base( void *ptr, size_t siz
     //Note we don't try realloc() on memory that needs to be aligned, that is handled
     //by the fallthrough code.
     if (compatible_caps && !ptr_in_diram_case && alignment<=UNALIGNED_MEM_ALIGNMENT_BYTES) {
+        size_t old_size = multi_heap_get_allocated_size(heap->heap, ptr);
+
         // try to reallocate this memory within the same heap
         // (which will resize the block if it can)
         void *r = multi_heap_realloc(heap->heap, ptr, MULTI_HEAP_ADD_BLOCK_OWNER_SIZE(size));
         if (r != NULL) {
             MULTI_HEAP_SET_BLOCK_OWNER(r);
             r = MULTI_HEAP_ADD_BLOCK_OWNER_OFFSET(r);
-            CALL_HOOK(esp_heap_trace_alloc_hook, r, size, caps);
+            CALL_HOOK(esp_heap_trace_realloc_hook, r, old_size, size, caps);
             return r;
         }
     }

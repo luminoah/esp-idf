@@ -49,7 +49,7 @@ The example below shows how to define the allocation and free function hooks:
   {
     ...
   }
-  void esp_heap_trace_free_hook(void* ptr)
+  void esp_heap_trace_free_hook(void* ptr, size_t freed_size)
   {
     ...
   }

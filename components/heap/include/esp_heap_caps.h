@@ -76,12 +76,23 @@ esp_err_t heap_caps_register_failed_alloc_callback(esp_alloc_failed_hook_t callb
 __attribute__((weak)) HEAP_IRAM_ATTR void esp_heap_trace_alloc_hook(void* ptr, size_t size, uint32_t caps);
 
 /**
+ * @brief callback called after every reallocation
+ * @param ptr the allocated memory
+ * @param old_size in bytes of the previous allocation
+ * @param size in bytes of the allocation
+ * @param caps Bitwise OR of MALLOC_CAP_* flags indicating the type of memory allocated.
+ * @note this hook is called on the same thread as the allocation, which may be within a low level operation.
+ * You should refrain from doing heavy work, logging, flash writes, or any locking.
+ */
+__attribute__((weak)) HEAP_IRAM_ATTR void esp_heap_trace_realloc_hook(void* ptr, size_t old_size, size_t size, uint32_t caps);
+
+/**
  * @brief callback called after every free
  * @param ptr the memory that was freed
  * @note this hook is called on the same thread as the allocation, which may be within a low level operation.
  * You should refrain from doing heavy work, logging, flash writes, or any locking.
  */
-__attribute__((weak)) HEAP_IRAM_ATTR void esp_heap_trace_free_hook(void* ptr);
+__attribute__((weak)) HEAP_IRAM_ATTR void esp_heap_trace_free_hook(void* ptr, size_t freed_size);
 #endif
 
 /**

@@ -42,10 +42,10 @@ void *multi_heap_malloc(multi_heap_handle_t heap, size_t size)
 void *multi_heap_aligned_alloc(multi_heap_handle_t heap, size_t size, size_t alignment)
     __attribute__((alias("multi_heap_aligned_alloc_impl")));
 
-void multi_heap_aligned_free(multi_heap_handle_t heap, void *p)
+size_t multi_heap_aligned_free(multi_heap_handle_t heap, void *p)
     __attribute__((alias("multi_heap_free_impl")));
 
-void multi_heap_free(multi_heap_handle_t heap, void *p)
+size_t multi_heap_free(multi_heap_handle_t heap, void *p)
     __attribute__((alias("multi_heap_free_impl")));
 
 void *multi_heap_realloc(multi_heap_handle_t heap, void *p, size_t size)
@@ -221,19 +221,21 @@ void *multi_heap_malloc_impl(multi_heap_handle_t heap, size_t size)
     return result;
 }
 
-void multi_heap_free_impl(multi_heap_handle_t heap, void *p)
+size_t multi_heap_free_impl(multi_heap_handle_t heap, void *p)
 {
     if (heap == NULL || p == NULL) {
-        return;
+        return 0;
     }
 
     assert_valid_block(heap, block_from_ptr(p));
 
     multi_heap_internal_lock(heap);
-    heap->free_bytes += tlsf_block_size(p);
-    heap->free_bytes += tlsf_alloc_overhead();
+    size_t freed_size = tlsf_block_size(p) + tlsf_alloc_overhead();
+    heap->free_bytes += freed_size;
     tlsf_free(heap->heap_data, p);
     multi_heap_internal_unlock(heap);
+
+    return freed_size;
 }
 
 void *multi_heap_realloc_impl(multi_heap_handle_t heap, void *p, size_t size)

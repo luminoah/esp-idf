@@ -206,7 +206,7 @@ void esp_heap_trace_alloc_hook(void* ptr, size_t size, uint32_t caps)
     }
 }
 
-void esp_heap_trace_free_hook(void* ptr)
+void esp_heap_trace_free_hook(void* ptr, size_t freed_size)
 {
     if (alloc_ptr == ptr && counter == expected_calls) {
         test_success = true;
