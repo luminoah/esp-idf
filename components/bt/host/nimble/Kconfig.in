@@ -251,10 +251,10 @@ menu "GAP"
     config BT_NIMBLE_HOST_BASED_PRIVACY
         bool "Enable host based privacy for random address."
         default n
-        depends on BT_NIMBLE_ENABLED && BT_NIMBLE_HS_PVCY && IDF_TARGET_ESP32
+        depends on BT_NIMBLE_ENABLED && BT_NIMBLE_HS_PVCY && IDF_TARGET_ESP32S3
         help
             Use this option to do host based Random Private Address resolution.
-            This option is valid only for ESP32
+            This option is valid only for ESP32-S3
 
     config BT_NIMBLE_HOST_ALLOW_CONNECT_WITH_SCAN
         bool "Allow Connections with scanning in progress"
