@@ -109,7 +109,14 @@ MEMORY
   rtc_slow_seg(RW)  :                org = 0x50000000 + CONFIG_ULP_COPROC_RESERVE_MEM,
                                      len = 0x2000 - CONFIG_ULP_COPROC_RESERVE_MEM
 #else
-  rtc_slow_seg(RW)  :                org = 0x50000000 , len = 0x2000
+  /* The first part of RTC slow memory is always occupied by ROM / ULP
+   * co-processor code and data ("Co-Processor code/Reset Entry" at
+   * 0x50000000, see esp_rom/include/esp32s3/rom/rtc.h). Even with the ULP
+   * co-processor disabled, ROM/LP-core code writes into this region on
+   * (at least some) boots, which clobbered .rtc_noinit data stored at
+   * 0x50000000. Reserve the first 4 KB (the ULP_COPROC_RESERVE_MEM default)
+   * so user RTC slow data starts at 0x50001000. */
+  rtc_slow_seg(RW)  :                org = 0x50000000 + 0x1000 , len = 0x2000 - 0x1000
 #endif // CONFIG_ULP_COPROC_ENABLED
   /**
    * `extern_ram_seg` and `drom0_0_seg` share the same bus and the address region.
